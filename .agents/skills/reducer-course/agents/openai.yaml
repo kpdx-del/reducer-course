@@ -1,0 +1,4 @@
+interface:
+  display_name: "减速器课设绘图"
+  short_description: "给出拉力和带速，从装配草图开始，画中间轴与大齿轮并联查尺寸"
+  default_prompt: "用 $reducer-course 带我画减速器课设图。按黄皮书和我的题目，先画装配草图，确实需要我选时再问。"
