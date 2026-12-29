@@ -1,5 +1,11 @@
 # 减速器课设绘图
 
+**[按部位看 22 张制图图例](.agents/skills/reducer-course/references/atlas.md)**　[拆盖后哪里留白](.agents/skills/reducer-course/references/atlas.md#a21) · [轮毂和平键](.agents/skills/reducer-course/references/atlas.md#a22) · [齿轮怎么剖](.agents/skills/reducer-course/references/atlas.md#a04) · [轴承与端盖](.agents/skills/reducer-course/references/atlas.md#a06) · [尺寸链](.agents/skills/reducer-course/references/atlas.md#a14) · [键槽断面](.agents/skills/reducer-course/references/atlas.md#a15) · [图框和明细栏](.agents/skills/reducer-course/references/atlas.md#a18)
+
+![过两根轴线的啮合区与放大图](.agents/skills/reducer-course/references/figures/04-mesh.png)
+
+可以直接问 Codex “对照图例 04、05，指出我的两处啮合各要画哪几条线，再把改前改后放大给我看。” 每张图旁都列了黄皮书对应位置、相关国标和检查要点。
+
 [课设 Skill](.agents/skills/reducer-course/SKILL.md) ｜ [画图顺序与黄皮书索引](.agents/skills/reducer-course/references/drawing.md) ｜ [可选绘图与校核工具](.agents/skills/reducer-course/references/tools.md)
 
 整套按任务书交图。常见组合为一张装配图、中间轴和高速级大齿轮各一张。Codex 会用可用的尺墨核对图框、原题数据、轴孔和键槽，另核剖视与实际打印效果。详见 [三张图一起查什么](.agents/skills/reducer-course/references/review.md)。缺少设计依据时先给审阅稿并标出未决项。

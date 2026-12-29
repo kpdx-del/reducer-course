@@ -44,6 +44,13 @@ def check_sheet(path, spec, audit):
         layer = doc.layers.get(d.layer)
         if d.get("invisible", 0) or layer.is_off() or layer.is_frozen() or not layer.dxf.plot:
             continue
+        if e.dxftype() == "HATCH" and len(e.paths) > 1:
+            # A valid inner loop can be suppressed by OUTER or IGNORE.
+            # Check which paths the renderer uses. A skipped path merits review.
+            used = {id(loop) for loop in e.paths.rendering_paths(d.hatch_style)}
+            skipped = [i for i, loop in enumerate(e.paths, 1) if id(loop) not in used]
+            if skipped:
+                issues.append(["HATCH_SKIPPED_BOUNDARY", d.handle, d.hatch_style, skipped])
         if e.dxftype() in {"LINE", "LWPOLYLINE"} or (e.dxftype()=="POLYLINE" and e.is_2d_polyline):
             for seg in ([e] if e.dxftype()=="LINE" else e.virtual_entities()):
                 if seg.dxftype() != "LINE":
