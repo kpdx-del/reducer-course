@@ -107,12 +107,18 @@ def review(manifest, audit):
     cfg = json.loads(manifest.read_text(encoding="utf-8-sig"), object_pairs_hook=pairs)
     if set(cfg["sheets"]) != set(ROLES):
         raise ValueError("expected assembly, shaft and gear")
+    from drawing_checks import check_dimension_chain
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from review_features import review as probe
     docs, captions, issues = {}, {}, []
     for role, spec in cfg["sheets"].items():
         path = (manifest.parent / spec["file"]).resolve()
         if not path.is_relative_to(manifest.parent) or path.suffix.lower() != ".dxf":
             raise ValueError("DXF outside project or wrong extension")
         docs[role], captions[role] = check_sheet(path, spec, audit)
+        features = probe(role, ezdxf.readfile(path).modelspace(), spec.get("features"), check_dimension_chain)
+        docs[role]["features"] = features
+        docs[role]["issues"].extend(features["issues"])
     if len({v["sha256"] for v in docs.values()}) != 3:
         issues.append(["DUPLICATE_SHEET"])
     for field, unit in (("F","N"), ("v","m/s"), ("D","mm")):
@@ -130,10 +136,23 @@ def review(manifest, audit):
     for part in (s,g):
         if abs(part.get("slot", 0)-b) > .00001:
             issues.append(["KEY_WIDTH", b, part.get("slot")])
-    if "drawn_height" not in key:
+    item = key.get("assembly_item")
+    if item:
+        key_feature = cfg["sheets"]["assembly"].get("features",{}).get("keys",{}).get(item)
+        if not key_feature or list(key_feature["size"][:2]) != [b, height]:
+            issues.append(["KEY_SPEC_MISMATCH", item])
+        sample = docs["assembly"]["features"]["probes"].get(item)
+        drawn = sample.get("height") if isinstance(sample,dict) else None
+        if drawn is None:
+            issues.append(["CHECK_ASSEMBLY_KEY",item])
+        elif abs(drawn-height) > .002:
+            issues.append(["KEY_HEIGHT",drawn,height])
+        if "drawn_height" in key and drawn is not None and abs(number(key["drawn_height"])-drawn) > .002:
+            issues.append(["STALE_KEY_INPUT",item])
+    else:
         issues.append(["CHECK_ASSEMBLY_KEY"])
-    elif abs(number(key["drawn_height"])-height) > .00001:
-        issues.append(["KEY_HEIGHT", key["drawn_height"], height])
+        if "drawn_height" in key and abs(number(key["drawn_height"])-height) > .00001:
+            issues.append(["KEY_HEIGHT", key["drawn_height"], height])
     gap = None
     if all("opposite" in p and "bore" in p for p in (s,g)):
         ts, th = s["bore"]-s["opposite"], g["opposite"]-g["bore"]
@@ -143,7 +162,7 @@ def review(manifest, audit):
     else:
         issues.append(["MISSING_OPPOSITE"])
     return {"status":"review", "nominal_gap_mm":gap, "issues":issues, "sheets":docs,
-            "limits":"Manual check required: fit limits, section, features, PDF and course requirements."}
+            "limits":"Selected regions only. Review fits, section boundaries, sight direction, PDF, BOM associations and course requirements manually."}
 
 
 def main():
