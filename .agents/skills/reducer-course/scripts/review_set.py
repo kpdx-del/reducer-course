@@ -1,0 +1,168 @@
+"""Read back three landscape course sheets. Requires trusted Chimo + ezdxf."""
+import argparse
+from collections import Counter
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+import sys
+
+import ezdxf
+
+ROLES = ("assembly", "shaft", "gear")
+PAPER = {"A1": (841, 594, 10), "A3": (420, 297, 5)}
+
+
+def number(x):
+    if type(x) not in (float, int) or not math.isfinite(x) or x <= 0:
+        raise ValueError(f"expected positive finite number, got {x!r}")
+    return x
+
+
+def pairs(items):
+    obj = {}
+    for k, v in items:
+        if k in obj:
+            raise ValueError(f"duplicate field: {k}")
+        obj[k] = v
+    return obj
+
+
+def check_sheet(path, spec, audit):
+    doc = ezdxf.readfile(path)
+    m = doc.modelspace()
+    k = number(spec["units_per_paper_mm"])
+    w, h, pad = PAPER[spec["paper"]]
+    issues, lines, labels, short = [], [], [], []
+    for e in m:
+        d = e.dxf
+        if e.dxftype() == "LINE":
+            a, b = sorted((round(v.x/k, 4), round(v.y/k, 4)) for v in (d.start, d.end))
+            lines.append((d.layer, *a, *b))
+        elif e.dxftype() in {"TEXT", "MTEXT"}:
+            text = e.plain_text()
+            labels.append(text)
+            height = d.height if e.dxftype() == "TEXT" else d.char_height
+            if re.search(r"[\u3400-\u9fff]", text) and height/k < 3.5 - 1e-6:
+                short.append(d.handle)
+
+    def covers(x, y, X, Y):
+        # The course template uses single horizontal/vertical LINEs at origin (0,0).
+        for _, a, b, c, d in lines:
+            if x == X and abs(a-x) < .05 and abs(c-x) < .05 and b <= y+.05 and d >= Y-.05:
+                return True
+            if y == Y and abs(b-y) < .05 and abs(d-y) < .05 and a <= x+.05 and c >= X-.05:
+                return True
+        return False
+
+    for tag, segments in [
+        ("FRAME", [(25,pad,w-pad,pad), (25,h-pad,w-pad,h-pad),
+                   (25,pad,25,h-pad), (w-pad,pad,w-pad,h-pad)]),
+        ("MIDMARK", [(.5,h/2,30,h/2), (w-pad-5,h/2,w-.5,h/2),
+                     (w/2,.5,w/2,pad+5), (w/2,h-pad-5,w/2,h-.5)]),
+    ]:
+        for i, edge in enumerate(segments):
+            if not covers(*edge):
+                issues.append([tag, i])
+    if "title" in spec:
+        left, top = map(number, spec["title"])
+        if not covers(left,pad,left,top) or not covers(left,top,w-pad,top):
+            issues.append(["TITLE"])
+        if "table_top" in spec:
+            high = number(spec["table_top"])
+            if high <= top or not covers(left,top,left,high) or not covers(left,high,w-pad,high):
+                issues.append(["TABLE_ALIGNMENT"])
+    if short:
+        issues.append(["CJK_HEIGHT", len(short)])
+    repeat = sum(n-1 for n in Counter(lines).values())
+    if repeat:
+        issues.append(["REPEATED_LINE", repeat])
+    dims = {e.dxf.handle: e for e in m.query("DIMENSION")}
+    if not dims:
+        issues.append(["NO_NATIVE_DIM"])
+    readings = {}
+    for name, entry in spec.get("measure", {}).items():
+        handle, target = entry
+        e = dims.get(handle)
+        if e is None or e.dimtype not in (0, 1):
+            issues.append(["MISSING_LINEAR_DIM", name, handle])
+            continue
+        actual = float(e.get_measurement())
+        readings[name] = actual
+        if not math.isclose(actual, number(target), rel_tol=0, abs_tol=.00001):
+            issues.append(["DIM_VALUE", name, actual, target])
+        if "<>" not in (e.dxf.text or "<>"):
+            issues.append(["DIM_OVERRIDE", name])
+    result = audit(m)
+    integrity = doc.audit()
+    if integrity.has_errors or integrity.fixes:
+        issues.append(["DXF_AUDIT", len(integrity.errors), len(integrity.fixes)])
+    return dict(file=path.name, sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                dimensions=len(dims), readings=readings, issues=issues,
+                small_text_handles=short, chimo=result), labels
+
+
+def review(manifest, audit):
+    cfg = json.loads(manifest.read_text(encoding="utf-8-sig"), object_pairs_hook=pairs)
+    if set(cfg["sheets"]) != set(ROLES):
+        raise ValueError("expected assembly, shaft and gear")
+    docs, captions, issues = {}, {}, []
+    for role, spec in cfg["sheets"].items():
+        path = (manifest.parent / spec["file"]).resolve()
+        if not path.is_relative_to(manifest.parent) or path.suffix.lower() != ".dxf":
+            raise ValueError("DXF outside project or wrong extension")
+        docs[role], captions[role] = check_sheet(path, spec, audit)
+    if len({v["sha256"] for v in docs.values()}) != 3:
+        issues.append(["DUPLICATE_SHEET"])
+    for field, unit in (("F","N"), ("v","m/s"), ("D","mm")):
+        target = number(cfg["given"][field])
+        pattern = rf"(?<![A-Za-z]){field}\s*[=＝]\s*([+-]?\d+(?:[.]\d+)?)\s*{unit}(?![a-zA-Z])"
+        values = [float(s) for t in captions["assembly"] for s in re.findall(pattern, t)]
+        if not values or any(not math.isclose(t, target, abs_tol=1e-8, rel_tol=0) for t in values):
+            issues.append(["GIVEN", field, target, values])
+    s, g = (docs[r]["readings"] for r in ("shaft", "gear"))
+    for item in ("bore", "slot"):
+        if item not in s or item not in g or abs(s[item]-g[item]) > .00001:
+            issues.append(["PAIR", item])
+    key = cfg["key"]
+    b, height = number(key["width"]), number(key["height"])
+    for part in (s,g):
+        if abs(part.get("slot", 0)-b) > .00001:
+            issues.append(["KEY_WIDTH", b, part.get("slot")])
+    if "drawn_height" not in key:
+        issues.append(["CHECK_ASSEMBLY_KEY"])
+    elif abs(number(key["drawn_height"])-height) > .00001:
+        issues.append(["KEY_HEIGHT", key["drawn_height"], height])
+    gap = None
+    if all("opposite" in p and "bore" in p for p in (s,g)):
+        ts, th = s["bore"]-s["opposite"], g["opposite"]-g["bore"]
+        gap = round(ts+th-height, 6)
+        if min(ts,th,gap) <= 0:
+            issues.append(["KEY_DEPTH", ts, th, gap])
+    else:
+        issues.append(["MISSING_OPPOSITE"])
+    return {"status":"review", "nominal_gap_mm":gap, "issues":issues, "sheets":docs,
+            "limits":"Manual check required: fit limits, section, features, PDF and course requirements."}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    for name in ("chimo", "manifest", "out"):
+        ap.add_argument("--"+name, required=True, type=Path)
+    args = ap.parse_args()
+    scripts = args.chimo.resolve() / "scripts"
+    if not (scripts/"drawing_checks.py").is_file():
+        ap.error("select the trusted cad-coder root")
+    sys.path.insert(0, str(scripts))
+    from drawing_checks import audit_drawing
+    report = review(args.manifest.resolve(), audit_drawing)
+    with args.out.open("x", encoding="utf-8") as fp:
+        json.dump(report, fp, indent=2, ensure_ascii=False)
+    print("review", len(report["issues"]), {k:(len(v["issues"]),len(v["chimo"])) for k,v in report["sheets"].items()})
+    return 1 if report["issues"] or any(v["issues"] or v["chimo"] for v in report["sheets"].values()) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+

@@ -2,6 +2,8 @@
 
 [课设 Skill](.agents/skills/reducer-course/SKILL.md) ｜ [画图顺序与黄皮书索引](.agents/skills/reducer-course/references/drawing.md) ｜ [可选绘图与校核工具](.agents/skills/reducer-course/references/tools.md)
 
+整套按任务书交图。常见组合为一张装配图、中间轴和高速级大齿轮各一张。Codex 会用可用的尺墨核对图框、原题数据、轴孔和键槽，另核剖视与实际打印效果。详见 [三张图一起查什么](.agents/skills/reducer-course/references/review.md)。缺少设计依据时先给审阅稿并标出未决项。
+
 在 Codex 里打开自己的课设文件夹，先发送下面这句安装绘图流程。已安装的同学可跳过。
 
 ```text
@@ -30,4 +32,4 @@ $skill-installer install https://github.com/kpdx-del/reducer-course/tree/main/.a
 
 > 本次课设允许按需安装工具清单中的尺墨和四个校核 Skill，以及对应的项目内 Python 依赖。只在我的个人课设项目里装，已有的不要重装。
 
-只想先看布局就说“先不装，给我示意草图”。画正式二维图时优先用已有 CAD 环境，缺少才装尺墨。审图、算轴承和检查尺寸链分别按需要补。新会话无法确认授权时会再问。系统可能另行提示网络或写入授权。不会自动安装桌面软件、下载字体或启动三维服务。
+只想先看布局就说“先不装，给我示意草图”。已有尺墨就直接联用。缺少时按授权准备，也可沿用现有 CAD，注明哪些检查尚未完成。审图、算轴承和检查尺寸链分别按需要补。新会话无法确认授权时会再问。系统可能另行提示网络或写入授权。不会自动安装桌面软件、下载字体或启动三维服务。
