@@ -13,7 +13,7 @@
 
 ## 画图时与尺墨联用
 
-本机能用尺墨时，读其 SKILL.md，优先调用当前版本的绘图、标注、回读和输出功能。下方固定版本包含 scripts/drawing_checks.py 的 audit_drawing。三图齐备后按 [检查方法](review.md) 用同一 Python 调用。联查脚本随课设 Skill 分发，尺墨单独按需准备。优先保留已有 CAD 工作成果。若本机版本缺必要接口，用逐图人工对照并注明覆盖范围。
+本机能用尺墨时，读其 SKILL.md，优先调用当前版本的绘图、标注、回读和输出功能。下方固定版本包含 scripts/drawing_checks.py 的 audit_drawing。三图齐备后按 [检查方法](review.md) 用同一 Python 调用。联查脚本随课设 Skill 分发，尺墨单独按需准备。需要零件库时确认同一份尺墨根目录含 library/catalog.json、library/gearbox.json，用相应版本的 part_library.py list、gearbox_library.py list 验证能读。仅复制 scripts 与 references 会漏库。缺失时按原有授权准备完整依赖并注明实际覆盖，不能把可用的绘图功能算作已经校过零件选型。优先保留已有 CAD 工作成果。若本机版本缺必要接口，用逐图人工对照并注明覆盖范围。
 
 ## 按需准备
 

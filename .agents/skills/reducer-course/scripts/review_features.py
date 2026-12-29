@@ -71,16 +71,50 @@ def axial(msp, profile, check_chain, report):
             report["issues"].append(["DIRECT_DIM",name,a,b])
 
 
+def check_projection(msp, spec):
+    """Front bearing circles vs plan axes and a side axis, for aligned views only."""
+    xs = finite(spec["x"], 3)
+    y, lo, hi, left, right = finite([spec["y"], *spec["plan_y"], *spec["side_x"]], 5)
+    if not (xs[0] < xs[1] < xs[2] < left < right and lo < hi < y):
+        raise ValueError("expected front above plan and side on the right")
+    layers = spec["center_layers"]
+    if not isinstance(layers,list) or not layers or not all(isinstance(s,str) and s for s in layers):
+        raise ValueError("name actual centerline layers")
+    def visible(e):
+        layer = msp.doc.layers.get(e.dxf.layer)
+        return not (layer.is_off() or layer.is_frozen() or e.dxf.get("invisible",0)) and layer.dxf.plot
+    lines = [e for e in msp.query("LINE") if e.dxf.layer in layers and visible(e)]
+    circles = [e for e in msp.query("CIRCLE") if visible(e)]
+    front, plan, issues = [], [], []
+    for i,x in enumerate(xs,1):
+        found = [e for e in circles if math.hypot(e.dxf.center.x-x, e.dxf.center.y-y) <= EPS]
+        front.append([e.dxf.handle for e in found])
+        if len({round(c.dxf.radius,5) for c in found}) < 2:
+            issues.append(["CHECK_FRONT_AXIS", i])
+        plan.append([h for v,a,b,h in axis_lines(lines,True)
+                     if abs(x-v) <= EPS and a <= lo+EPS and b >= hi-EPS])
+        if not plan[-1]:
+            issues.append(["CHECK_PLAN_AXIS", i])
+    side = [h for v,a,b,h in axis_lines(lines,False)
+            if abs(y-v) <= EPS and a <= left+EPS and b >= right-EPS]
+    if not side:
+        issues.append(["CHECK_SIDE_AXIS"])
+    return dict(front=front, plan=plan, side=side, issues=issues)
+
+
 def review(role, msp, profile, check_chain):
     result = {"role":role, "issues":[], "probes":{}}
     issues = result["issues"]
     if not profile:
         issues.append(["FEATURE_SCOPE_MISSING",role])
         return result
-    lines = list(msp.query("LINE"))
+    def visible(e):
+        layer = msp.doc.layers.get(e.dxf.layer)
+        return not (layer.is_off() or layer.is_frozen() or e.dxf.get("invisible",0)) and layer.dxf.plot
+    lines = [e for e in msp.query("LINE") if visible(e)]
     vertical = list(axis_lines(lines,True))
     horizontal = list(axis_lines(lines,False))
-    unknown=set(profile)-{"axial","hatch_layers","sections","edges","keys","unique"}
+    unknown=set(profile)-{"axial","hatch_layers","sections","edges","keys","unique","exact_edges","full_circles","centered"}
     if unknown:
         raise ValueError(f"unknown feature fields: {sorted(unknown)}")
     required = {"assembly": ("keys", "sections"), "shaft": ("axial",), "gear": ("edges", "sections")}
@@ -88,13 +122,56 @@ def review(role, msp, profile, check_chain):
         if not profile.get(field):
             issues.append(["FEATURE_SCOPE_MISSING", role, field])
     names = [item["name"] for item in profile.get("unique", [])]
-    for field in ("sections", "keys", "edges"):
+    for field in ("sections", "keys", "edges", "exact_edges", "full_circles", "centered"):
         names.extend(profile.get(field, {}))
     if len(names) != len(set(names)):
         raise ValueError("duplicate probe name in a sheet")
     labels = defaultdict(list)
     for e in msp.query("TEXT MTEXT"):
-        labels["".join(e.plain_text().split()).replace("x","×")].append(e)
+        if visible(e):
+            labels["".join(e.plain_text().split()).replace("x","×")].append(e)
+    for name, rule in profile.get("full_circles",{}).items():
+        x,y,r = finite(rule,3)
+        if r <= 0:
+            raise ValueError("expected positive radius")
+        ids = [e.dxf.handle for e in msp.query("CIRCLE") if visible(e) and
+               math.hypot(e.dxf.center.x-x,e.dxf.center.y-y) <= EPS and abs(e.dxf.radius-r)<=EPS]
+        result["probes"][name] = ids
+        if len(ids)!=1:
+            issues.append(["CHECK_END_CIRCLE",name,len(ids)])
+    for name, rule in profile.get("exact_edges",{}).items():
+        x,y,u,v = finite(rule["ends"],4)
+        if math.hypot(x-u,y-v)<=EPS:
+            raise ValueError("expected a nonzero edge")
+        ids = []
+        for e in lines:
+            if "layer" in rule and e.dxf.layer!=rule["layer"]:
+                continue
+            a,b,c,d = segment(e)
+            if min(max(abs(a-x),abs(b-y),abs(c-u),abs(d-v)),
+                   max(abs(a-u),abs(b-v),abs(c-x),abs(d-y))) <= EPS:
+                ids.append(e.dxf.handle)
+        result["probes"][name] = ids
+        if len(ids)!=1:
+            issues.append(["CHECK_EXACT_EDGE",name,len(ids)])
+    for name, rule in profile.get("centered",{}).items():
+        note = "".join(rule["note"].split())
+        dims = rule["dimensions"]
+        if not note or len(set(dims))<2:
+            raise ValueError("require a centering note and distinct axial dimensions")
+        centers = []
+        for tag in dims:
+            entity = msp.doc.entitydb.get(tag)
+            if entity is None or entity.dxftype()!="DIMENSION" or entity.dimtype not in (0,1) or entity.dxf.owner!=msp.layout_key or not visible(entity):
+                raise ValueError(f"check centering dimension handle {tag}")
+            a,b = entity.dxf.defpoint2.x,entity.dxf.defpoint3.x
+            if abs(a-b)<=EPS or abs(abs(a-b)-entity.get_measurement())>EPS:
+                raise ValueError("expected horizontal widths in one axial section")
+            centers.append((a+b)/2)
+        texts = [e.dxf.handle for label,group in labels.items() if note in label for e in group]
+        result["probes"][name] = {"center_x":centers,"note":texts}
+        if max(centers)-min(centers)>EPS or not texts:
+            issues.append(["CHECK_CENTERING",name])
     if "axial" in profile:
         axial(msp,profile["axial"],check_chain,result)
     for item in profile.get("unique",[]):

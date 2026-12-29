@@ -35,21 +35,47 @@ def check_sheet(path, spec, audit):
     k = number(spec["units_per_paper_mm"])
     w, h, pad = PAPER[spec["paper"]]
     issues, lines, labels, short = [], [], [], []
+    from drawing_checks import annotation_data
+    from drawing_layout import layout_data
+    marks = {name: [] for name in ("frame", "datum", "roughness")}
+    weights = []
     for e in m:
         d = e.dxf
-        if e.dxftype() == "LINE":
-            a, b = sorted((round(v.x/k, 4), round(v.y/k, 4)) for v in (d.start, d.end))
-            lines.append((d.layer, *a, *b))
-        elif e.dxftype() in {"TEXT", "MTEXT"}:
+        layer = doc.layers.get(d.layer)
+        if d.get("invisible", 0) or layer.is_off() or layer.is_frozen() or not layer.dxf.plot:
+            continue
+        if e.dxftype() in {"LINE", "LWPOLYLINE"} or (e.dxftype()=="POLYLINE" and e.is_2d_polyline):
+            for seg in ([e] if e.dxftype()=="LINE" else e.virtual_entities()):
+                if seg.dxftype() != "LINE":
+                    continue  # never count an arc chord as a straight frame edge
+                a, b = sorted((round(v.x/k, 4), round(v.y/k, 4)) for v in (seg.dxf.start, seg.dxf.end))
+                lines.append((d.layer, *a, *b))
+                weights.append(layer.dxf.lineweight if d.lineweight == -1 else d.lineweight)
+        meta, group = annotation_data(e), layout_data(e)
+        if not isinstance(meta, dict) or not isinstance(group, dict):
+            raise ValueError(f"bad annotation data at {d.handle}")
+        if meta.get("kind") in ("datum","frame"):
+            marks[meta["kind"]].append(d.handle)
+        if group.get("role") == "roughness":
+            marks["roughness"].append(d.handle)
+            for handle in group.get("members", []):
+                member = doc.entitydb.get(handle)
+                if member is None or not member.is_alive:
+                    issues.append(["SYMBOL_MEMBER_MISSING", d.handle, handle])
+                elif member.dxftype()=="TEXT" and 90.01 < member.dxf.rotation % 360 < 270.01:
+                    issues.append(["CHECK_RA_DIRECTION", handle, member.dxf.rotation])
+        if e.dxftype() in {"TEXT", "MTEXT"}:
             text = e.plain_text()
             labels.append(text)
             height = d.height if e.dxftype() == "TEXT" else d.char_height
             if re.search(r"[\u3400-\u9fff]", text) and height/k < 3.5 - 1e-6:
                 short.append(d.handle)
 
-    def covers(x, y, X, Y):
-        # The course template uses single horizontal/vertical LINEs at origin (0,0).
-        for _, a, b, c, d in lines:
+    def covers(x, y, X, Y, min_weight=None):
+        # One visible straight segment per edge. Unit of DXF lineweight is 0.01 mm.
+        for weight, (_, a, b, c, d) in zip(weights, lines):
+            if min_weight is not None and weight < min_weight:
+                continue
             if x == X and abs(a-x) < .05 and abs(c-x) < .05 and b <= y+.05 and d >= Y-.05:
                 return True
             if y == Y and abs(b-y) < .05 and abs(d-y) < .05 and a <= x+.05 and c >= X-.05:
@@ -65,6 +91,8 @@ def check_sheet(path, spec, audit):
         for i, edge in enumerate(segments):
             if not covers(*edge):
                 issues.append([tag, i])
+            elif tag == "MIDMARK" and not covers(*edge, min_weight=50):
+                issues.append(["CHECK_MIDMARK_PEN", i])
     if "title" in spec:
         left, top = map(number, spec["title"])
         if not covers(left,pad,left,top) or not covers(left,top,w-pad,top):
@@ -81,6 +109,17 @@ def check_sheet(path, spec, audit):
     dims = {e.dxf.handle: e for e in m.query("DIMENSION")}
     if not dims:
         issues.append(["NO_NATIVE_DIM"])
+    if spec.get("paper") == "A3":
+        for kind, handles in marks.items():
+            if not handles:
+                issues.append(["CHECK_SYMBOL", kind])
+        # This is a prompt to check the inspection method, not a standard or a pass.
+        clean = ["".join(label.split()) for label in labels]
+        if any(re.search(r"(?:理论公法线|公法线(?:基值|基本值|理论值))", t) for t in clean):
+            issues.append(["VERIFY_SPAN_LIMITS"])
+    overrides = [e.dxf.handle for e in dims.values() if "<>" not in (e.dxf.text or "<>")]
+    if overrides:
+        issues.append(["CHECK_DIM_TEXT", overrides])
     readings = {}
     for name, entry in spec.get("measure", {}).items():
         handle, target = entry
@@ -99,7 +138,7 @@ def check_sheet(path, spec, audit):
     if integrity.has_errors or integrity.fixes:
         issues.append(["DXF_AUDIT", len(integrity.errors), len(integrity.fixes)])
     return dict(file=path.name, sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
-                dimensions=len(dims), readings=readings, issues=issues,
+                dimensions=len(dims), readings=readings, issues=issues, symbol_handles=marks,
                 small_text_handles=short, chimo=result), labels
 
 
@@ -109,14 +148,22 @@ def review(manifest, audit):
         raise ValueError("expected assembly, shaft and gear")
     from drawing_checks import check_dimension_chain
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from review_features import review as probe
+    from review_features import review as probe, check_projection
     docs, captions, issues = {}, {}, []
     for role, spec in cfg["sheets"].items():
         path = (manifest.parent / spec["file"]).resolve()
         if not path.is_relative_to(manifest.parent) or path.suffix.lower() != ".dxf":
             raise ValueError("DXF outside project or wrong extension")
         docs[role], captions[role] = check_sheet(path, spec, audit)
-        features = probe(role, ezdxf.readfile(path).modelspace(), spec.get("features"), check_dimension_chain)
+        model = ezdxf.readfile(path).modelspace()
+        if role == "assembly":
+            if "projection" in spec:
+                projection = check_projection(model, spec["projection"])
+                docs[role]["projection"] = projection
+                docs[role]["issues"].extend(projection["issues"])
+            else:
+                docs[role]["issues"].append(["CHECK_PROJECTION"])
+        features = probe(role, model, spec.get("features"), check_dimension_chain)
         docs[role]["features"] = features
         docs[role]["issues"].extend(features["issues"])
     if len({v["sha256"] for v in docs.values()}) != 3:
