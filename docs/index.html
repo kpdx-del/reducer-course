@@ -1,55 +1,20 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer">
-<title>三组图纸 · 减速器课设 R27</title><link rel="stylesheet" href="assets/common.css"><link rel="stylesheet" href="assets/paper.css"></head><body><header class="top"><div class="wrap"><a href="index.html" class="brand"><svg class="logo" viewBox="0 0 34 34" fill="none" stroke="#a2edd8" stroke-width="1.5" aria-hidden="true"><path d="M17 2 31 10 31 24 17 32 3 24 3 10Z M3 10 17 18 31 10 M17 18V32 M10 6 24 14V22 L28 20 M10 14V22L17 26"/></svg>减速器课设<span class="rev">R27</span></a>
-<nav class="nav" aria-label="复核主题"><a href="index.html" class="active" aria-current="page">三组图纸</a><a href="个人六图.html">个人六图</a><a href="八处画法.html">八处画法</a><a href="轴端复核.html">装配复核</a><a href="滑座B.html">滑座 B</a></nav><div class="right"><a id="station" href="联轴器试算.html">C 组键校核 ↗</a><a class="last" href="https://github.com/kpdx-del/reducer-course">GitHub ↗</a></div></div></header><main class="wrap"><div class="mast"><div><h1>三组减速器图纸</h1><p class="desc">每组含总装和两张零件图，提供 PDF、DXF 和合订图。</p></div>
- <div class="actions"><a class="btn" href="复核说明.pdf">复核说明</a><a class="btn" href="01-三组图纸/三组九图.pdf">合订 PDF</a><a class="btn primary" href="R27-A.zip" download>A 组 ZIP ↓</a><a class="btn primary" href="R27-B.zip" download>B 组 ZIP ↓</a><a class="btn primary" href="R27-C.zip" download>C 组 ZIP ↓</a></div>
-</div>
-<div class="pane">
- <figure class="card sheets" id="viewer">
-   <div class="toolbar">
-    <div class="row choose"><div class="group groupTabs" aria-label="组别"><button data-g="A">A 组</button><button data-g="B">B 组</button><button data-g="C">C 组</button></div>
-    <div class="group kinds" aria-label="图种"><button data-r="0">总装</button><button data-r="1">中间齿轮轴</button><button data-r="2">高速级大齿轮</button></div></div>
-    <div class="group revision"><button data-ed="new">R27</button><button data-ed="old">上一版</button></div>
-   </div>
-   <div class="paper" id="frame" role="region" tabindex="0" aria-label="工程图。按住空格看上版，方向键平移，加减号缩放，零键显示全图。">
-    <img id="now" draggable="false" alt=""><img id="then" draggable="false" alt="" hidden>
-    <span class="stamp" id="stamp" hidden></span>
-    <span id="pending" role="status">正在打开图纸…</span>
-   </div>
-   <figcaption class="caption">
-    <div class="group"><button class="mag" id="less" title="缩小" aria-label="缩小">−</button><span id="ratio" class="mono"></span><button class="mag" id="more" aria-label="放大" title="放大">＋</button><button id="fit">全图</button><button id="wide">放大窗口</button></div>
-    <span>滚轮缩放 · 拖动平移 · 按住空格看上版</span>
-   </figcaption>
- </figure>
- <aside class="card pad" id="info">
-  <div class="bar"><b class="mono" id="no"></b><span class="chip" id="format"></span></div>
-  <h2 id="name"></h2>
-  <div id="picks"></div>
-  <div id="note"></div>
-  <div class="actions"><a class="btn primary" id="pdf">本图 PDF</a><a class="btn" id="dxf" download>DXF ↓</a><a class="btn" id="groupPdf">整组 PDF</a></div>
-  <p class="mini muted" id="scaleNote"></p>
-  <p class="mini"><a id="groupZip" download>本组图纸包 ↓</a>　<a href="轴端复核.html">装配复核 ↗</a></p>
- </aside>
-</div>
-<div class="card rail pad" id="risk">
- <div class="row">
-  <span class="chip">C-00　已修订</span><div><h3>输出键已避开油封和倒角</h3><p>件 19 改为 18 × 11 × 100，距油封 4 mm，距倒角 4.5 mm。按 Φ95 钢毂试配，螺钉头径向净距 16.9 mm。实际选型与峰值转矩待核。</p></div>
-  <a class="btn" href="轴端复核.html">查看尺寸与试排 →</a>
- </div>
-</div>
-<section class="card rail pad">
- <h2>配套尺寸速查</h2><p class="muted mini">按同组中间齿轮轴和高速级大齿轮核对，单位 mm。点图号切换图纸，左右滑动可查看整表。</p>
- <div class="table"><table><thead><tr><th>组别</th><th>总装 / 轴 / 轮</th><th>装轮配合</th><th>轴段长 / 轮毂宽</th><th>平键</th><th>键顶余量</th><th>隔套定位</th></tr></thead><tbody>
- <tr><td>A</td><td><a href="#A-0">A-00</a>　<a href="#A-1">A-01</a>　<a href="#A-2">A-02</a></td><td>⌀36 H7/k6</td><td>38 / 38</td><td>10 × 8 × 30</td><td>0.3</td><td>轮毂与肩端名义同面</td></tr>
- <tr><td>B</td><td><a href="#B-0">B-00</a>　<a href="#B-1">B-01</a>　<a href="#B-2">B-02</a></td><td>⌀45 H7/k6</td><td>48 / 46</td><td>14 × 9 × 40</td><td>0.3</td><td>沉孔底余 1，单边余 0.5</td></tr>
- <tr><td>C</td><td><a href="#C-0">C-00</a>　<a href="#C-1">C-01</a>　<a href="#C-2">C-02</a></td><td>⌀50 H7/k6</td><td>55 / 54</td><td>14 × 9 × 46</td><td>0.3</td><td>件 29、30 名义退让量均为零</td></tr>
- </tbody></table></div>
- <p class="muted mini">按名义尺寸计算。实际压紧、键和齿轮强度、制造公差、热处理与工艺还需核定。请按各张图的标题栏比例读图。</p>
-</section>
-<details class="card pad rail"><summary>出图、对照版本和核验范围</summary>
- <div class="grid2">
- <div><h3>图幅和比例</h3><p>三张总装 PDF 均为 A1，六张零件图均为 A3。打印选择原尺寸。A 总装 DXF 的主图为实尺，输入轴侧视按图示断开缩短 40 mm。B、C 总装主视图为纸面 1∶2，标注已换算为实值，局部放大图按所注比例读取。</p>
- <p>三组轴与齿轮 DXF 都按毫米实尺建图，轴图 PDF 为 1∶1，齿轮图 PDF 为 1∶2。旧版对比采用 A、C 总装与 A 齿轮的 R21，B 总装和 B、C 齿轮的九图修订版，轴图均取 R25。</p></div>
- <div><h3>核验记录</h3><p>共核对 124 个原生尺寸和 248 个箭头端。独立重排后公称、配合与偏差值一致，15 处偏差文字的字高编码或空格有变化。手写引线式尺寸不包含在 124 个原生尺寸里。未在其他制图软件实开重排或试印。</p>
- <p class="linkline"><a href="03-复核记录/九图/尺寸重排.csv" download>尺寸回读表</a><a href="03-复核记录/九图/配套联审.md">联审说明</a><a href="03-复核记录/九图/零件纸面复审.md">零件图复审</a></p></div></div>
-</details>
-</main><footer class="wrap footer"><div>R27　课程复核稿　·　尺寸单位 mm　·　仅供评图与方案讨论</div><div><a href="复核说明.pdf">复核说明 PDF</a><a href="03-复核记录/文件来源与限制.md">资料与限制</a><a href="文件校验.sha256">文件校验</a></div></footer><script src="assets/paper.js"></script></body></html>
+<!doctype html><html lang="zh-CN"><head><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer">
+<title>个人六图 · 双级斜齿减速器</title><link rel="stylesheet" href="assets/common.css"><style>.wrap{max-width:1420px}.actions{display:flex;gap:8px;flex-wrap:wrap}.grid3 article{display:flex;flex-direction:column}.grid3 article>a{margin-top:auto}.grid3 img{display:block;aspect-ratio:1.414;object-fit:contain}.rail{margin-top:18px}.bar{margin-bottom:6px}#guide p{max-width:78em}.mast .actions{margin:5px 0}.top .right a{white-space:nowrap}@media(max-width:410px){.top .right a:first-child{display:none}.mast .actions .btn{font-size:13px}}</style></head><body id="top"><header class="top"><div class="wrap"><a href="index.html" class="brand"><svg class="logo" viewBox="0 0 34 34" fill="none" stroke="#a2edd8" stroke-width="1.5" aria-hidden="true"><path d="M17 2 31 10 31 24 17 32 3 24 3 10Z M3 10 17 18 31 10 M17 18V32 M10 6 24 14V22 L28 20 M10 14V22L17 26"/></svg>减速器课设<span class="rev">JS</span></a>
+<div class="right"><a href="#guide">读图提示</a><a href="https://github.com/kpdx-del/reducer-course">GitHub ↗</a></div></div></header><main class="wrap"><div class="mast"><div><h1>个人课设 · 双级斜齿减速器</h1><p class="desc">R26  ·  从总装图查件号，再对照三根轴和两个大齿轮的零件图。</p></div>
+<div class="actions"><a class="btn" href="personal/JS-六图合订.pdf">六图合订 PDF</a><a class="btn primary" href="R26-JS.zip" download>个人六图 ZIP ↓</a></div></div>
+<section class="grid3"><article class="card pad"><div class="bar"><b class="mono">JS-00</b><span class="chip">A1　1∶2</span></div><h2>双级斜齿圆柱齿轮减速器</h2>
+<a href="personal/pdf/JS-00.pdf" aria-label="打开双级斜齿圆柱齿轮减速器 PDF"><img src="personal/JS-00.png" alt="JS-00 双级斜齿圆柱齿轮减速器" style="width:100%;margin:12px 0;border:1px solid #d9e4e7"></a>
+<div class="actions"><a class="btn primary" href="personal/pdf/JS-00.pdf">查看 PDF</a><a class="btn" download href="personal/dxf/JS-00.dxf">DXF ↓</a></div></article><article class="card pad"><div class="bar"><b class="mono">JS-01</b><span class="chip">A3　1∶1.5</span></div><h2>高速齿轮轴</h2>
+<a href="personal/pdf/JS-01.pdf" aria-label="打开高速齿轮轴 PDF"><img src="personal/JS-01.png" alt="JS-01 高速齿轮轴" style="width:100%;margin:12px 0;border:1px solid #d9e4e7"></a>
+<div class="actions"><a class="btn primary" href="personal/pdf/JS-01.pdf">查看 PDF</a><a class="btn" download href="personal/dxf/JS-01.dxf">DXF ↓</a></div></article><article class="card pad"><div class="bar"><b class="mono">JS-02</b><span class="chip">A3　1∶1</span></div><h2>高速级大齿轮</h2>
+<a href="personal/pdf/JS-02.pdf" aria-label="打开高速级大齿轮 PDF"><img src="personal/JS-02.png" alt="JS-02 高速级大齿轮" style="width:100%;margin:12px 0;border:1px solid #d9e4e7"></a>
+<div class="actions"><a class="btn primary" href="personal/pdf/JS-02.pdf">查看 PDF</a><a class="btn" download href="personal/dxf/JS-02.dxf">DXF ↓</a></div></article><article class="card pad"><div class="bar"><b class="mono">JS-03</b><span class="chip">A3　1∶1</span></div><h2>中间齿轮轴</h2>
+<a href="personal/pdf/JS-03.pdf" aria-label="打开中间齿轮轴 PDF"><img src="personal/JS-03.png" alt="JS-03 中间齿轮轴" style="width:100%;margin:12px 0;border:1px solid #d9e4e7"></a>
+<div class="actions"><a class="btn primary" href="personal/pdf/JS-03.pdf">查看 PDF</a><a class="btn" download href="personal/dxf/JS-03.dxf">DXF ↓</a></div></article><article class="card pad"><div class="bar"><b class="mono">JS-04</b><span class="chip">A3　1∶1</span></div><h2>低速级大齿轮</h2>
+<a href="personal/pdf/JS-04.pdf" aria-label="打开低速级大齿轮 PDF"><img src="personal/JS-04.png" alt="JS-04 低速级大齿轮" style="width:100%;margin:12px 0;border:1px solid #d9e4e7"></a>
+<div class="actions"><a class="btn primary" href="personal/pdf/JS-04.pdf">查看 PDF</a><a class="btn" download href="personal/dxf/JS-04.dxf">DXF ↓</a></div></article><article class="card pad"><div class="bar"><b class="mono">JS-05</b><span class="chip">A3　1∶1.5</span></div><h2>低速轴</h2>
+<a href="personal/pdf/JS-05.pdf" aria-label="打开低速轴 PDF"><img src="personal/JS-05.png" alt="JS-05 低速轴" style="width:100%;margin:12px 0;border:1px solid #d9e4e7"></a>
+<div class="actions"><a class="btn primary" href="personal/pdf/JS-05.pdf">查看 PDF</a><a class="btn" download href="personal/dxf/JS-05.dxf">DXF ↓</a></div></article></section><section class="card pad rail" id="guide"><h3>读图提示</h3>
+<p>本例输出轴为 Φ50，配改制 LX4。K5 为 C 型 14 × 9 × 100 平键。装配前要复核连续接触长度、实际承压高度和轮毂孔口倒角。</p>
+<p>JS-05 沿用原图。选用 <a href="https://www.skf.com/rs/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-6312">SKF 6312</a> 时，左挡肩直径至少为 72 mm。按图示未注公差，下限为 71.70 mm，需在加工前重新核定。</p></section></main>
+<footer class="wrap footer"><div>课程设计参考图　·　尺寸以标注为准　·　未经审签</div><a href="#top">回到顶部 ↑</a></footer></body></html>

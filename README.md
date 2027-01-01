@@ -1,20 +1,10 @@
 # 减速器课设绘图
 
-## 三组减速器图纸与交互复核
-
-[打开图纸复核网页](https://kpdx-del.github.io/reducer-course/) · [九图合订 PDF](docs/01-三组图纸/三组九图.pdf) · [八处画法与国标](docs/八处画法与国标.pdf)
-
-按组下载　[A 组 ZIP](docs/R27-A.zip) · [B 组 ZIP](docs/R27-B.zip) · [C 组 ZIP](docs/R27-C.zip)
-
-每包有装配图、中间齿轮轴和高速级大齿轮各一张，提供 PDF、可编辑 DXF 和三图合订 PDF。下载仓库后可离线打开 `docs/index.html`，对照改图前后，查看装配关系与滑座 B。键与联轴器试算只适用于 C 组所列工况。
-
-图纸供课程评图与识图练习。材料、配合、公差和实际负载要按各自任务书确认。
-
 ## 个人课设六图
 
-[在线查看双级斜齿减速器](https://kpdx-del.github.io/reducer-course/个人六图.html) · [六图合订 PDF](docs/personal/JS-六图合订.pdf) · [个人图纸 ZIP](docs/R26-JS.zip)
+[在线查看双级斜齿减速器](https://kpdx-del.github.io/reducer-course/) · [六图合订 PDF](docs/personal/JS-六图合订.pdf) · [个人图纸 ZIP](docs/R26-JS.zip)
 
-R26 参考图含总装、三根轴与两个大齿轮。JS-05 左挡肩的公差下限仍需复核，详见网页读图提示。
+R26 个人课设共六张图纸，含总装、三根轴与两个大齿轮。网页可逐张查看 PDF、下载 DXF。下载仓库后可离线打开 `docs/index.html`。JS-05 左挡肩的公差下限仍需复核，详见网页读图提示。
 
 ## 绘图流程
 
