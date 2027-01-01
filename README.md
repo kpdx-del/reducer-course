@@ -1,5 +1,23 @@
 # 减速器课设绘图
 
+## 三组减速器图纸与交互复核
+
+[打开图纸复核网页](https://kpdx-del.github.io/reducer-course/) · [九图合订 PDF](docs/01-三组图纸/三组九图.pdf) · [八处画法与国标](docs/八处画法与国标.pdf)
+
+按组下载　[A 组 ZIP](docs/R27-A.zip) · [B 组 ZIP](docs/R27-B.zip) · [C 组 ZIP](docs/R27-C.zip)
+
+每包有装配图、中间齿轮轴和高速级大齿轮各一张，提供 PDF、可编辑 DXF 和三图合订 PDF。下载仓库后可离线打开 `docs/index.html`，对照改图前后，查看装配关系与滑座 B。键与联轴器试算只适用于 C 组所列工况。
+
+图纸供课程评图与识图练习。材料、配合、公差和实际负载要按各自任务书确认。
+
+## 个人课设六图
+
+[在线查看双级斜齿减速器](https://kpdx-del.github.io/reducer-course/个人六图.html) · [六图合订 PDF](docs/personal/JS-六图合订.pdf) · [个人图纸 ZIP](docs/R26-JS.zip)
+
+R26 参考图含总装、三根轴与两个大齿轮。JS-05 左挡肩的公差下限仍需复核，详见网页读图提示。
+
+## 绘图流程
+
 **[按部位看 22 张制图图例](.agents/skills/reducer-course/references/atlas.md)**　[拆盖后哪里留白](.agents/skills/reducer-course/references/atlas.md#a21) · [轮毂和平键](.agents/skills/reducer-course/references/atlas.md#a22) · [齿轮怎么剖](.agents/skills/reducer-course/references/atlas.md#a04) · [轴承与端盖](.agents/skills/reducer-course/references/atlas.md#a06) · [尺寸链](.agents/skills/reducer-course/references/atlas.md#a14) · [键槽断面](.agents/skills/reducer-course/references/atlas.md#a15) · [图框和明细栏](.agents/skills/reducer-course/references/atlas.md#a18)
 
 ![过两根轴线的啮合区与放大图](.agents/skills/reducer-course/references/figures/04-mesh.png)
@@ -24,7 +42,7 @@ $skill-installer install https://github.com/kpdx-del/reducer-course/tree/main/.a
 
 > $reducer-course 拉力 2400 N，带速 1.5 m/s。按黄皮书先画装配草图，参考我提供的学长报告，遇到需要我决定的再问我。
 
-按本题交图单推进装配图、中间轴和高速级大齿轮。其他同学的报告只作绘图参考。无需网页，不含教材、学生报告或成套答案。编辑 DXF 和导出 PDF 需要可用的绘图工具，只有两项输入时可先试排示意图。
+按本题交图单推进装配图、中间轴和高速级大齿轮。其他同学的报告只作绘图参考。仓库不收录教材、个人计算说明书或学生报告。编辑 DXF 和导出 PDF 需要可用的绘图工具，只有两项输入时可先试排示意图。
 
 ## 资料怎么给
 

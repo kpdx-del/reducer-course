@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer">
+<title>装配复核 · 减速器课设 R27</title><link rel="stylesheet" href="assets/common.css"><link rel="stylesheet" href="assets/end.css"></head><body><header class="top"><div class="wrap"><a href="index.html" class="brand"><svg class="logo" viewBox="0 0 34 34" fill="none" stroke="#a2edd8" stroke-width="1.5" aria-hidden="true"><path d="M17 2 31 10 31 24 17 32 3 24 3 10Z M3 10 17 18 31 10 M17 18V32 M10 6 24 14V22 L28 20 M10 14V22L17 26"/></svg>减速器课设<span class="rev">R27</span></a>
+<nav class="nav" aria-label="复核主题"><a href="index.html">三组图纸</a><a href="个人六图.html">个人六图</a><a href="八处画法.html">八处画法</a><a href="轴端复核.html" class="active" aria-current="page">装配复核</a><a href="滑座B.html">滑座 B</a></nav><div class="right"><a id="station" href="联轴器试算.html">C 组键校核 ↗</a><a class="last" href="https://github.com/kpdx-del/reducer-course">GitHub ↗</a></div></div></header><main class="wrap"><div class="mast">
+ <div><h1>轴端与隔套装配复核</h1><p class="desc">从三套总装的实际轮廓读取轴向位置，沿轴线比较尺寸。下方试排只作用于本页。</p></div>
+ <div class="actions"><a class="btn" href="index.html#C-0-0">看 C-00 修订位置 ↗</a><a class="btn primary" href="复核说明.pdf">复核说明 PDF</a></div>
+</div>
+<section class="card pad">
+ <div class="bar"><h2>件 19 与油封、倒角的轴向间距</h2><span class="chip">C 组输出端</span></div>
+ <div class="trial">
+  <div class="plot">
+   <div class="bar"><span class="muted mini">以箱体内腔中面为零，向输出端为正。横向按实际轴向比例画出。</span>
+    <div class="group"><button data-preset="original" aria-pressed="false">旧图 118</button><button data-preset="try" aria-pressed="true">修订 100</button></div>
+   </div>
+   <svg id="ruler" viewBox="0 0 836 295" role="img" aria-label="油封、键和倒角的轴向区间对比图"></svg>
+   <div class="legend"><i></i>完整圆柱面<i></i>油封或倒角<i></i>轴向重叠</div>
+   <div class="sliders"><label>键长 <output for="len" id="lenVal"></output><input id="len" type="range" min="80" max="118" step=".5" value="100"></label><label>键起点 <output for="start" id="startVal"></output><input id="start" type="range" min="145" max="165" step=".5" value="159"></label></div>
+  </div>
+  <aside>
+   <p class="kicker" id="which">C-00　修订图</p><h2 id="verdict" aria-live="polite"></h2>
+   <dl class="details"><div><dt>键的轴向区间</dt><dd id="interval"></dd></div><div><dt>距油封端面</dt><dd id="firstGap"></dd></div><div><dt>距倒角起点</dt><dd id="secondGap"></dd></div></dl>
+   <p class="mini muted">负数表示相应区域内的轴向重叠。试排固定截面 18 × 11，仅改变键长与起点。未考虑实际唇口形状或制造公差。</p>
+   <div class="warn" id="tip"></div>
+  </aside>
+ </div>
+</section>
+<section class="grid2 rail">
+ <div class="card pad"><h2>输出键如何定位</h2>
+  <dl class="details"><div><dt>键的轴向区间</dt><dd>159 ～ 259</dd></div><div><dt>两端半径各 9，圆心距</dt><dd>100 − 2 × 9 = 82</dd></div><div><dt>键端距轴端</dt><dd>265 − 259 = 6</dd></div></dl>
+  <p>原设计轴伸长 120，减掉 10 的油封宽和 1.5 的倒角，完整圆柱面长 <b>108.5</b>。118 的键单靠移动无法全部落在这段圆柱面内。</p>
+  <p class="mini muted">C 组键长 100 mm，侧视可见 96 mm，另 4 mm 被螺钉头遮挡。键顶高出轴面 4 mm，按 Φ95 毂试配，螺钉头径向净距 16.9 mm。</p>
+ </div>
+ <div class="card pad">
+  <h2>六个轴端比较</h2>
+  <div class="table"><table><thead><tr><th>轴端</th><th>键件号</th><th>键长</th><th>距油封</th><th>距倒角</th></tr></thead>
+  <tbody><tr><td>A 输入</td><td>20</td><td>50</td><td>12</td><td>9</td></tr><tr><td>A 输出</td><td>23</td><td>70</td><td>14</td><td>8</td></tr>
+  <tr><td>B 输入</td><td>18</td><td>50</td><td>17</td><td>5</td></tr><tr><td>B 输出</td><td>21</td><td>70</td><td>21</td><td>9</td></tr>
+  <tr><td>C 输入</td><td>16</td><td>88</td><td>5</td><td>4.5</td></tr><tr><td>C 输出</td><td>19</td><td>100</td><td>4</td><td>4.5</td></tr>
+  </tbody></table></div>
+  <p class="mini muted">单位 mm。距离以修订图的键两端为起点，采用图示名义尺寸。</p>
+ </div>
+</section>
+<section class="card pad rail" id="sleeves">
+ <div class="bar"><h2>隔套端面和轴肩</h2><div class="group"><button data-s="A11">A 件 11</button><button data-s="B16">B 件 16</button><button data-s="C29">C 件 29</button><button data-s="C30">C 件 30</button></div></div>
+ <div class="seat">
+  <div><div class="subhead">总装图原位放大 <span>圆圈标出轴肩</span></div>
+   <div id="cut"><img alt="对应总装 PDF 局部" id="seatPic"><i></i></div></div>
+  <div><div class="subhead">端面关系示意 <span>统一朝向</span></div>
+   <svg id="scheme" viewBox="0 0 470 267" role="img" aria-label="轴、隔套和轮毂局部截面示意"></svg></div>
+  <div class="data"><h3 id="sid"></h3><dl class="details"><div><dt>轴段高出毂端</dt><dd id="ext"></dd></div><div><dt>沉孔</dt><dd id="bore"></dd></div><div><dt>轴向退让</dt><dd id="axial"></dd></div><div><dt>单边径向退让</dt><dd id="radial"></dd></div></dl>
+   <p id="seatNote"></p><a class="stroke" id="seatPaper">打开该组总装 ↗</a></div>
+ </div>
+ <p class="muted mini">实图按原 PDF 线宽放大，密集线在纸面上可能合并。示意图只表达局部端面和名义退让，未绘公差、倒角和圆角。实际压紧条件还需联审。</p>
+</section>
+</main><footer class="wrap footer"><div>R27　课程复核稿　·　尺寸单位 mm　·　仅供评图与方案讨论</div><div><a href="复核说明.pdf">复核说明 PDF</a><a href="03-复核记录/文件来源与限制.md">资料与限制</a><a href="文件校验.sha256">文件校验</a></div></footer><script src="assets/end.js"></script></body></html>

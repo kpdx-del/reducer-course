@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer">
+<title>滑座 B · 减速器课设 R27</title><link rel="stylesheet" href="assets/common.css"><link rel="stylesheet" href="assets/slide.css"></head><body><header class="top"><div class="wrap"><a href="index.html" class="brand"><svg class="logo" viewBox="0 0 34 34" fill="none" stroke="#a2edd8" stroke-width="1.5" aria-hidden="true"><path d="M17 2 31 10 31 24 17 32 3 24 3 10Z M3 10 17 18 31 10 M17 18V32 M10 6 24 14V22 L28 20 M10 14V22L17 26"/></svg>减速器课设<span class="rev">R27</span></a>
+<nav class="nav" aria-label="复核主题"><a href="index.html">三组图纸</a><a href="个人六图.html">个人六图</a><a href="八处画法.html">八处画法</a><a href="轴端复核.html">装配复核</a><a href="滑座B.html" class="active" aria-current="page">滑座 B</a></nav><div class="right"><a id="station" href="联轴器试算.html">C 组键校核 ↗</a><a class="last" href="https://github.com/kpdx-del/reducer-course">GitHub ↗</a></div></div></header><main class="wrap"><div class="mast">
+ <div><h1>电机张紧滑座 <span class="mono">B</span></h1><p class="desc">四个圆角盲腔从背面加工，正面保留原有平面和两条 T 形槽。</p></div>
+ <div class="actions"><a class="btn primary" href="02-滑座B/JS-T-B.step" download>下载单件 STEP</a><a class="btn" href="02-滑座B/JS-T-B.FCStd" download>参数模型</a><a class="btn" href="R27-滑座B.zip" download>完整滑座包 ↓</a><a class="btn" href="#fusion">Fusion 操作</a></div>
+</div>
+<div class="pane">
+ <figure class="card">
+  <div class="toolbar">
+    <div class="group modes" aria-label="三维显示">
+      <button data-mode="candidate" aria-pressed="true">方案 B</button><button data-mode="before">原滑座</button><button data-mode="section">剖开看</button><button data-mode="keep">保留体与选面</button>
+    </div>
+    <div class="group">
+      <button data-view="iso">轴测</button><button data-view="flat">背面</button><button data-view="top">正面</button><button data-view="side">端面</button>
+    </div>
+  </div>
+  <div class="model" id="model">
+    <canvas id="view" tabindex="0" aria-label="滑座模型，按方向键旋转、加减号缩放、数字 0 复位"></canvas>
+    <span class="tag" id="camera">JS-T-B</span>
+    <div class="btns group"><button title="缩小" aria-label="缩小" id="minus">−</button><button title="放大" aria-label="放大" id="plus">＋</button><button title="恢复初始角度" id="home">复位</button></div>
+    <div id="leaders" aria-hidden="true"></div>
+    <div id="scale"><span></span><small></small></div>
+  </div>
+  <figcaption class="caption"><span id="modelHint" aria-live="polite">蓝绿色区域为背腔，颜色仅用来辨认几何。</span><span>拖动旋转 · 滚轮缩放 · Shift 拖动平移 · 双击复位</span></figcaption>
+  <div class="faceMenu" id="faceMenu" hidden>
+   <div class="group"><button data-face="P1">P1</button><button data-face="P2">P2</button><button data-face="P3">P3</button><button data-face="P4">P4</button><button data-face="BASE">两处固定面</button><button data-face="NONE">全部</button></div>
+   <p id="which"></p>
+  </div>
+ </figure>
+ <aside class="stack">
+  <section class="card pad">
+   <div class="bar"><h2>同材质减重</h2><span class="chip">几何计算</span></div>
+   <div class="saving">11.17<span>%</span></div><div class="massline"><span>原件　56.26 kg</span><div class="meter"><i></i></div><span>B　　49.97 kg</span><div class="meter green"><i style="width:88.8265%"></i></div></div>
+   <p class="mini muted">示例密度 7,850 kg/m³，约减 6.29 kg。实际重量随材料而变。</p>
+  </section>
+  <section class="card pad">
+   <div class="bar"><h2 id="rightTitle">背腔尺寸</h2><span class="chip caution" id="classLabel">试选</span></div>
+   <dl class="details" id="list"></dl><p class="mini muted" id="modeNote"></p>
+   <div class="actions"><a href="02-滑座B/尺寸与选面.pdf" class="stroke">尺寸与选面图 ↗</a></div>
+  </section>
+  <div class="warn">本版是独立的 CAD 候选件。已核对装配空间，尚未做强度、刚度、疲劳和加工验证。</div>
+ </aside>
+</div>
+<section class="grid2 rail" id="fusion">
+ <div class="card pad">
+  <div class="kicker">01　看方案或改尺寸</div><h2>直接打开单件</h2>
+  <p>在 Fusion 中选择「文件 → 打开 → 从我的计算机中打开」，选择 <a href="02-滑座B/JS-T-B.step" download>JS-T-B.step</a>。这份文件只有一个实体，适合看外形和测量。</p>
+  <p>要改背腔，请用 FreeCAD 打开 <a href="02-滑座B/JS-T-B.FCStd" download>JS-T-B.FCStd</a>，在「17 项基础尺寸和 9 项背腔参数」里调整 <code>ribDepth</code> 等参数。改完重新检查壁厚、干涉和承载能力。研究文件需另行同步。</p>
+  <p class="positive">原模型外廓 299 × 400 × 71。主体厚 63，挡块高 8。模拟 15 个随动件沿张紧方向移动，在 84 mm 区间的 46 个采样位置均未发现与滑座的体积相交。</p>
+  <p class="mini muted">采样不能代替连续行程、公差和实物试装。故意多走 0.5 mm 时，两端均能检出干涉。</p>
+ </div>
+ <div class="card pad">
+  <div class="kicker">02　继续做衍生式设计时才需要</div><h2>另开八实体研究文件</h2>
+  <ol class="step">
+   <li>保留现有 V1，另开 <a href="02-滑座B/JS-T-B-Study.step" download>JS-T-B-Study.step</a>。核对 3 个 K、4 个 O 和 1 个 S。各体按研究用途有意重叠，不要合并或汇总重量。</li>
+   <li>在「衍生式设计 → 设计空间」把 <b>K01～K03</b> 设为保留，<b>O01～O04</b> 设为障碍。选 <b>S01_START</b> 为起始形状，仅选「去除材料」。</li>
+   <li>按已有工况在两个底面重设固定，在 K01 的四对小面重建设计载荷。STEP 不携带 V1 的载荷、材料、制造方式或求解结果。</li>
+   <li>如沿用截图设置，选最小化质量、安全系数目标 2、制造仅选无限制，材料用你原研究选定的牌号。先预检、再预览，核对结果和费用后再决定是否提交。</li>
+  </ol>
+ </div>
+</section>
+<section class="card pad rail">
+ <div class="grid2">
+  <div><h2>上表面怎样避免再出现凹坑</h2>
+   <p>原材料存在的顶面下方 8 mm 加入 K01 保留体，T 槽和挡块原样保留。横筋中央保留 14 mm、斜筋中央各保留 10 mm。实际单件的筋宽更大，后续衍生结果仍可能进一步变化。</p>
+   <p class="mini muted">研究文件上的小矩形是同一平面上的分区，面高一致。K01 和 S01 外包尺寸相同，选体时按名称区分。</p>
+  </div>
+  <div><h2>小面难选时</h2>
+   <p>上方切到「保留体与选面」。在 Fusion 中可先隐藏 S 和 O，显示 K，再看槽口两侧的小矩形。原研究的面编号不能直接沿用。</p>
+   <p>可选的 <a href="02-滑座B/JS27-选面定位.zip" download>JS27 选面工具</a> 解压后，在「设计 → 实用程序 → 脚本和附加模块」添加 JS27 文件夹。打开新研究 STEP 后运行，输入 P1 等名称，只替换当前高亮，不写入工况。</p>
+   <p class="mini muted">已用 STEP 几何测试选面逻辑，未在 Fusion 实机运行。若导入后小面合并，请先停止设载，勿以整块面代替。</p>
+  </div>
+ </div>
+</section>
+<div class="caption">Autodesk 帮助　<a href="https://help.autodesk.com/cloudhelp/CHS/Fusion-Designs/files/ASM-OPEN-FUSION-DESIGN.htm">打开本地设计</a><a href="https://help.autodesk.com/cloudhelp/CHS/Fusion-GenerativeDesign/files/GD-PRESERVE-GEOM.htm">保留几何图元</a><a href="https://help.autodesk.com/cloudhelp/CHS/Fusion-GenerativeDesign/files/GD-START-SHAPE.htm">起始形状</a><a href="https://help.autodesk.com/cloudhelp/ENU/Fusion-GenerativeDesign/files/GD-GENERATE-PREVIEW-CONCEPT.htm">预览的用途</a><a href="https://help.autodesk.com/cloudhelp/ENU/Fusion-360-API/files/core_Selections_add.htm">选面接口</a></div>
+</main><footer class="wrap footer"><div>R27　课程复核稿　·　尺寸单位 mm　·　仅供评图与方案讨论</div><div><a href="复核说明.pdf">复核说明 PDF</a><a href="03-复核记录/文件来源与限制.md">资料与限制</a><a href="文件校验.sha256">文件校验</a></div></footer><script src="assets/shells.js"></script><script src="assets/renderer.js"></script><script src="assets/orbit.js"></script><script src="assets/slide.js"></script></body></html>
